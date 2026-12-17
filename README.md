@@ -6,7 +6,7 @@
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-blue.svg)](https://www.mysql.com/)
 [![Redis](https://img.shields.io/badge/Redis-7-red.svg)](https://redis.io/)
 
-[KakaData（English）](./Readme.en.md)
+[KakaData（English）](README.en.md)
 
 一个基于 Spring Boot + Vue 3 的**虚拟商品（发卡）自动发货销售系统**。适用于点卡、激活码、会员钥、软件授权等数字商品的在线售卖：买家自助下单与支付，系统自动或人工交付卡密，并通过邮件通知交付结果。
 
