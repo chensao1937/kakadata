@@ -1,0 +1,101 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: kaka-backend
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 所有口令/地址通过环境变量注入，仓库不保留真实值
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/kaka_data?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${DB_USERNAME:}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      database: ${REDIS_DATABASE:0}
+      timeout: 3000ms
+      password: ${REDIS_PASSWORD:}
+  mail:
+    # 兼容旧 SMTP 通道：仅在未配置 RESEND_API_KEY 时使用
+    host: ${MAIL_HOST:smtp.resend.com}
+    port: ${MAIL_PORT:465}
+    protocol: smtps
+    username: ${MAIL_USERNAME:resend}
+    password: ${MAIL_PASSWORD:}
+    default-encoding: UTF-8
+    properties:
+      from: ${MAIL_FROM:noreply@mail.qanvor.com}
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+          socketFactory:
+            class: javax.net.ssl.SSLSocketFactory
+
+  servlet:
+    multipart:
+      # 单文件/总请求上限收紧到图片级别（约 600KB），压缩包上传走独立私有路由按需放宽
+      max-file-size: ${MAX_FILE_SIZE:600KB}
+      max-request-size: ${MAX_REQUEST_SIZE:2MB}
+
+mybatis-flex:
+  mapper-locations: classpath*:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    # 生产禁止 StdOutImpl 打印 SQL 与参数；开发环境可显式打开
+    log-impl: ${MYBATIS_LOG_IMPL:org.apache.ibatis.logging.nologging.NoLoggingImpl}
+
+kaka:
+  site:
+    # 邮件中支付确认链接使用的前端站点地址
+    base-url: ${SITE_BASE_URL:http://127.0.0.1:5173}
+  payment:
+    # 在线支付回调地址前缀；生产改为 https://域名/api
+    notify-base-url: ${PAY_NOTIFY_BASE_URL:http://127.0.0.1:8080/api}
+  security:
+    # CORS 允许来源白名单，逗号分隔；留空表示不启用跨域
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+    # 是否允许携带凭据（仅当明确配置 true 时开启）
+    allow-credentials: ${CORS_ALLOW_CREDENTIALS:false}
+  file:
+    storage-path: ./uploads
+    url-prefix: /api/uploads
+    allowed-extensions: jpg,jpeg,png,gif,webp
+    max-size-kb: 500
+    # 数字产品 / 应用软件压缩包：独立私有目录，不对外静态访问
+    package-storage-path: ./private-packages
+    package-url-prefix: /api/packages
+    package-allowed-extensions: zip,tar,gz,tgz,7z,rar
+    package-max-size-mb: 100
+  jwt:
+    # 生产环境必须通过 JWT_SECRET 注入至少 32 字节的随机密钥
+    secret: ${JWT_SECRET:}
+    # 访问令牌有效期（分钟）
+    access-token-minutes: ${JWT_ACCESS_TOKEN_MINUTES:720}
+  mail:
+    # 邮件主题中的应用名称
+    app-name: ${APP_NAME:KakaData}
+    # 邮箱验证码有效期（分钟）
+    code-ttl-minutes: 5
+    # 订单通知邮件总开关（下单、支付确认、交付、催办），默认开启
+    order-notification-enabled: ${MAIL_ORDER_NOTIFICATION_ENABLED:true}
+    # Resend API：设置 RESEND_API_KEY 后优先走 API；发件地址仍需 MAIL_FROM（Resend 需已验证域名）
+    resend:
+      api-key: ${RESEND_API_KEY:}
+      base-url: ${RESEND_BASE_URL:https://api.resend.com}
+  order:
+    # 未支付订单自动关闭时长（分钟）
+    unpaid-timeout-minutes: 30
+
+logging:
+  level:
+    # 生产默认 INFO；排查时可显式设置为 debug
+    com.qanvor.kaka: ${LOG_LEVEL:debug}

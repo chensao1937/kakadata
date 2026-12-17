@@ -1,0 +1,16 @@
+target/
+*.class
+*.jar
+*.war
+logs/
+*.log
+.idea/
+*.iml
+.vscode/
+node_modules/
+dist/
+dist-ssr/
+.env.local
+.env.*.local
+uploads/
+.DS_Store
